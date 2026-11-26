@@ -298,13 +298,6 @@ button {
   pointer-events: none;
 }
 
-.wheel__strings {
-  position: absolute;
-  inset: 0;
-  color: var(--text);
-  pointer-events: none;
-}
-
 .wheel__pointer {
   position: absolute;
   top: -3px;

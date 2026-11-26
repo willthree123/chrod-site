@@ -276,20 +276,6 @@ export function ChordWheel({
   return (
     <div className={`wheel${dragging ? ' is-dragging' : ''}`}>
       <div className="wheel__halo" aria-hidden="true" />
-      <svg className="wheel__strings" viewBox="0 0 100 100" aria-hidden="true">
-        {[49.6, 47.4, 44.4, 40.6, 36, 30.6].map((r, i) => (
-          <circle
-            key={r}
-            cx="50"
-            cy="50"
-            r={r}
-            fill="none"
-            stroke="currentColor"
-            strokeOpacity={0.09 + i * 0.012}
-            strokeWidth={3.4 - i * 0.5}
-          />
-        ))}
-      </svg>
 
       <div className="wheel__pointer" aria-hidden="true">
         <span />
