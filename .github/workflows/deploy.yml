@@ -49,10 +49,10 @@ jobs:
 
       - name: Configure Pages
         uses: actions/configure-pages@v6
-        with:
-          # Creates the Pages site with "GitHub Actions" as the source when it
-          # does not exist yet, so the first run does not fail with 404.
-          enablement: true
+        # Pages must be enabled once by hand (Settings -> Pages -> Source:
+        # GitHub Actions). The workflow token cannot create the site itself:
+        # POST /repos/{owner}/{repo}/pages needs repo admin, and GITHUB_TOKEN
+        # is "not accessible by integration" for that call.
 
       - uses: actions/upload-pages-artifact@v5
         with:
