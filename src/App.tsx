@@ -71,28 +71,32 @@ export default function App() {
 
       <main className="stage">
         <div className="stage__main">
-          <ChordWheel
-            rootIdx={rootIdx}
-            qualityIdx={qualityIdx}
-            onRoot={setRootIdx}
-            onQuality={setQualityIdx}
-            onOpen={openSheet}
-            onTick={onTick}
-            disabled={sheetOpen}
-          />
-
-          <div className="controls">
-            <div className="controls__label">STRINGS</div>
-            <StringSelector value={prefs.strings} onChange={(value) => update('strings', value)} />
+          <div className="stage__wheel">
+            <ChordWheel
+              rootIdx={rootIdx}
+              qualityIdx={qualityIdx}
+              onRoot={setRootIdx}
+              onQuality={setQualityIdx}
+              onOpen={openSheet}
+              onTick={onTick}
+              disabled={sheetOpen}
+            />
           </div>
 
-          <button type="button" className="cta" onClick={openSheet}>
-            SHOW FINGERING
-          </button>
+          <div className="stage__dock">
+            <div className="controls">
+              <div className="controls__label">STRINGS</div>
+              <StringSelector value={prefs.strings} onChange={(value) => update('strings', value)} />
+            </div>
 
-          <p className="hint">
-            <span className="hint__key">drag</span> to spin · <span className="hint__key">←→</span> to step
-          </p>
+            <button type="button" className="cta" onClick={openSheet}>
+              SHOW FINGERING
+            </button>
+
+            <p className="hint">
+              <span className="hint__key">drag</span> to spin · <span className="hint__key">←→</span> to step
+            </p>
+          </div>
         </div>
 
         <button
