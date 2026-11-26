@@ -300,6 +300,19 @@ export function soundingPcs(tuning: Tuning, voicing: Voicing): number[] {
     .filter((pc): pc is number => pc !== null);
 }
 
+/**
+ * How comfortably a chord sits in root position on this tuning.
+ * `inversion` means the shape exists but its lowest note is not the root, so
+ * it will not sound like the chord the wheel advertises.
+ */
+export type ChordAvailability = 'ok' | 'inversion' | 'none';
+
+export function availability(tuning: Tuning, rootPc: number, quality: Quality): ChordAvailability {
+  const voicing = getVoicing(tuning, rootPc, quality);
+  if (!voicing) return 'none';
+  return voicing.bassPc === rootPc ? 'ok' : 'inversion';
+}
+
 export const isValidVoicing = (tuning: Tuning, rootPc: number, quality: Quality, voicing: Voicing): boolean => {
   const pcs = new Set(soundingPcs(tuning, voicing));
   if (!pcs.has(rootPc)) return false;

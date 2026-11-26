@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -9,6 +10,8 @@ import {
 import { animate, useMotionValue } from 'motion/react';
 import { CIRCLE_PCS, QUALITIES, chordMeta, chordSymbol, mod, pcName } from '@/lib/music';
 import { QUALITY_LABELS } from '@/lib/labels';
+import type { Tuning } from '@/lib/tunings';
+import { availability, type ChordAvailability } from '@/lib/voicings';
 
 const COUNT_ROOT = 12;
 const COUNT_QUAL = 8;
@@ -206,24 +209,35 @@ function sectorPath(rIn: number, rOut: number, a1: number, a2: number): string {
   return `M${x1} ${y1}A${rOut} ${rOut} 0 ${large} 1 ${x2} ${y2}L${x3} ${y3}A${rIn} ${rIn} 0 ${large} 0 ${x4} ${y4}Z`;
 }
 
+function stateClass(state: ChordAvailability): string | null {
+  return state === 'ok' ? null : 'is-off';
+}
+
 interface SectorsProps {
   count: number;
   step: number;
   active: number;
   rIn: number;
   rOut: number;
+  states: ChordAvailability[];
 }
 
-function Sectors({ count, step, active, rIn, rOut }: SectorsProps) {
+function Sectors({ count, step, active, rIn, rOut, states }: SectorsProps) {
   return (
     <svg className="ring__svg" viewBox="0 0 100 100" aria-hidden="true">
-      {Array.from({ length: count }, (_, i) => (
-        <path
-          key={i}
-          d={sectorPath(rIn, rOut, i * step - step / 2 + 1.2, i * step + step / 2 - 1.2)}
-          className={i === active ? 'sector is-on' : 'sector'}
-        />
-      ))}
+      {Array.from({ length: count }, (_, i) => {
+        const classes = ['sector'];
+        const dimmed = stateClass(states[i]);
+        if (dimmed) classes.push(dimmed);
+        if (i === active) classes.push('is-on');
+        return (
+          <path
+            key={i}
+            d={sectorPath(rIn, rOut, i * step - step / 2 + 1.2, i * step + step / 2 - 1.2)}
+            className={classes.join(' ')}
+          />
+        );
+      })}
     </svg>
   );
 }
@@ -231,6 +245,7 @@ function Sectors({ count, step, active, rIn, rOut }: SectorsProps) {
 interface ChordWheelProps {
   rootIdx: number;
   qualityIdx: number;
+  tuning: Tuning;
   onRoot: (index: number) => void;
   onQuality: (index: number) => void;
   onOpen: () => void;
@@ -241,6 +256,7 @@ interface ChordWheelProps {
 export function ChordWheel({
   rootIdx,
   qualityIdx,
+  tuning,
   onRoot,
   onQuality,
   onOpen,
@@ -273,6 +289,17 @@ export function ChordWheel({
   const quality = QUALITIES[qualityLive];
   const dragging = rootDial.dragging || qualityDial.dragging;
 
+  // Availability is relative to the other ring: the root ring answers "which
+  // roots work with this quality", the quality ring "which qualities work here".
+  const rootStates = useMemo(
+    () => CIRCLE_PCS.map((pc) => availability(tuning, pc, quality)),
+    [tuning, quality],
+  );
+  const qualityStates = useMemo(
+    () => QUALITIES.map((item) => availability(tuning, rootPc, item)),
+    [tuning, rootPc],
+  );
+
   return (
     <div className={`wheel${dragging ? ' is-dragging' : ''}`}>
       <div className="wheel__halo" aria-hidden="true" />
@@ -293,12 +320,25 @@ export function ChordWheel({
         tabIndex={disabled ? -1 : 0}
       >
         <div className="ring ring--root" ref={rootDial.layerRef}>
-          <Sectors count={COUNT_ROOT} step={STEP_ROOT} active={rootLive} rIn={33} rOut={49.4} />
-          {CIRCLE_PCS.map((pc, i) => (
-            <div className="slot" key={pc} style={{ '--a': `${i * STEP_ROOT}deg` } as CSSProperties}>
-              <span className={`slot__text${i === rootLive ? ' is-on' : ''}`}>{pcName(pc)}</span>
-            </div>
-          ))}
+          <Sectors
+            count={COUNT_ROOT}
+            step={STEP_ROOT}
+            active={rootLive}
+            rIn={33}
+            rOut={49.4}
+            states={rootStates}
+          />
+          {CIRCLE_PCS.map((pc, i) => {
+            const classes = ['slot__text'];
+            const dimmed = stateClass(rootStates[i]);
+            if (dimmed) classes.push(dimmed);
+            if (i === rootLive) classes.push('is-on');
+            return (
+              <div className="slot" key={pc} style={{ '--a': `${i * STEP_ROOT}deg` } as CSSProperties}>
+                <span className={classes.join(' ')}>{pcName(pc)}</span>
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -314,14 +354,25 @@ export function ChordWheel({
         tabIndex={disabled ? -1 : 0}
       >
         <div className="ring ring--quality" ref={qualityDial.layerRef}>
-          <Sectors count={COUNT_QUAL} step={STEP_QUAL} active={qualityLive} rIn={29.6} rOut={49.4} />
-          {QUALITIES.map((item, i) => (
-            <div className="slot" key={item.id} style={{ '--a': `${i * STEP_QUAL}deg` } as CSSProperties}>
-              <span className={`slot__text slot__text--quality${i === qualityLive ? ' is-on' : ''}`}>
-                {QUALITY_LABELS[item.id]}
-              </span>
-            </div>
-          ))}
+          <Sectors
+            count={COUNT_QUAL}
+            step={STEP_QUAL}
+            active={qualityLive}
+            rIn={29.6}
+            rOut={49.4}
+            states={qualityStates}
+          />
+          {QUALITIES.map((item, i) => {
+            const classes = ['slot__text', 'slot__text--quality'];
+            const dimmed = stateClass(qualityStates[i]);
+            if (dimmed) classes.push(dimmed);
+            if (i === qualityLive) classes.push('is-on');
+            return (
+              <div className="slot" key={item.id} style={{ '--a': `${i * STEP_QUAL}deg` } as CSSProperties}>
+                <span className={classes.join(' ')}>{QUALITY_LABELS[item.id]}</span>
+              </div>
+            );
+          })}
         </div>
       </div>
 

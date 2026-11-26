@@ -373,6 +373,11 @@ button {
   transition: fill 0.25s var(--spring), stroke 0.25s var(--spring);
 }
 
+/* Chords without a root-position shape near the nut stay visible but recede. */
+.sector.is-off {
+  fill: rgba(255, 255, 255, 0.007);
+}
+
 .sector.is-on {
   fill: rgba(232, 176, 75, 0.14);
   stroke: rgba(232, 176, 75, 0.34);
@@ -396,6 +401,11 @@ button {
   color: rgba(241, 239, 232, 0.58);
   transition: color 0.25s, text-shadow 0.25s, font-weight 0.2s;
   white-space: nowrap;
+}
+
+.slot__text.is-off {
+  color: rgba(241, 239, 232, 0.28);
+  font-weight: 500;
 }
 
 .slot__text.is-on {
@@ -573,6 +583,14 @@ button {
   font-size: 10px;
   letter-spacing: 0.1em;
   color: var(--text-mute);
+}
+
+.hint--note {
+  min-height: 13px;
+  margin-top: -4px;
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  color: rgba(241, 239, 232, 0.34);
 }
 
 .hint__key {

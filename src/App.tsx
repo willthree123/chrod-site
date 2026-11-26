@@ -1,6 +1,6 @@
 import { AnimatePresence } from 'motion/react';
 import { useCallback, useState } from 'react';
-import { CIRCLE_PCS, QUALITIES, chordSymbol } from '@/lib/music';
+import { CIRCLE_PCS, QUALITIES, chordSymbol, pcName } from '@/lib/music';
 import { TUNINGS } from '@/lib/tunings';
 import { getVoicing } from '@/lib/voicings';
 import { haptic, tick } from '@/lib/feedback';
@@ -23,6 +23,13 @@ export default function App() {
   const rootPc = CIRCLE_PCS[rootIdx];
   const quality = QUALITIES[qualityIdx];
   const voicing = getVoicing(tuning, rootPc, quality);
+
+  // Explains why the current chord is drawn faint on the wheel.
+  const shapeNote = !voicing
+    ? 'no shape for this chord — try another string count'
+    : voicing.bassPc !== rootPc
+      ? `bass is ${pcName(voicing.bassPc)} here · not the root`
+      : null;
 
   const onTick = useCallback(() => {
     if (prefs.haptics) haptic(8);
@@ -75,6 +82,7 @@ export default function App() {
             <ChordWheel
               rootIdx={rootIdx}
               qualityIdx={qualityIdx}
+              tuning={tuning}
               onRoot={setRootIdx}
               onQuality={setQualityIdx}
               onOpen={openSheet}
@@ -93,8 +101,13 @@ export default function App() {
               SHOW FINGERING
             </button>
 
-            <p className="hint">
+            <p className="hint" aria-hidden="true">
               <span className="hint__key">drag</span> to spin · <span className="hint__key">←→</span> to step
+            </p>
+
+            {/* Always rendered so the wheel does not jump when the note changes. */}
+            <p className="hint hint--note" aria-live="polite">
+              {shapeNote ?? ''}
             </p>
           </div>
         </div>
